@@ -164,7 +164,9 @@ void voyage_app_draw(const voyage_state *st, uint16_t *fb, uint32_t frame)
 {
     uint8_t day = st->day_night;
     int cam_y = (100 - st->height) * (WORLD_H - VH) / 100;
-    int scroll = (int)((uint32_t)frame * (1 + st->cutoff / 8)) % (VW * 3);
+    static uint32_t scroll_acc;
+    scroll_acc += 1 + st->cutoff / 25;
+    int scroll = (int)(scroll_acc >> 4) % (VW * 3);
 
     uint16_t sky = day > 50 ? CREAM : SKY_NIGHT;
     uint16_t sky2 = day > 50 ? 0xd6b8 : SKY2_NIGHT;
@@ -188,7 +190,9 @@ void voyage_app_draw(const voyage_state *st, uint16_t *fb, uint32_t frame)
             } else if (layer == 1) {
                 c = lerp565(sky, sky2, (uint8_t)(ly * 100 / VH));
                 int lx = (sx * 2 + scroll) % (VW * 2);
-                if (ly > 25 && ly < 40 && (lx % 53) < 16)
+                if (ly > 22 && ly < 34 && (lx % 67) < 8)
+                    c = day > 50 ? CLOUD : 0x2a3a;
+                if (ly > 40 && ly < 48 && (lx % 89) < 6)
                     c = day > 50 ? CLOUD : 0x2a3a;
             } else {
                 c = sky2;

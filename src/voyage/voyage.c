@@ -79,7 +79,7 @@ void voyage_on_encoder(voyage_state *st, uint8_t encoder, int delta)
         st->drum_level = clamp100((int)st->drum_level + delta * 10);
         break;
     case ENC_KNOB1: {
-        int v = (int)st->height + delta * 10;
+        int v = (int)st->height + delta * 2;
         v %= 101;
         if (v < 0)
             v += 101;
@@ -87,7 +87,7 @@ void voyage_on_encoder(voyage_state *st, uint8_t encoder, int delta)
         break;
     }
     case ENC_KNOB2:
-        st->cutoff = clamp100((int)st->cutoff + delta * 10);
+        st->cutoff = clamp100((int)st->cutoff + delta * 5);
         break;
     case ENC_KNOB3:
         st->tempo_bpm = (uint16_t)(st->tempo_bpm + delta * 5);
@@ -95,7 +95,7 @@ void voyage_on_encoder(voyage_state *st, uint8_t encoder, int delta)
         if (st->tempo_bpm > 300) st->tempo_bpm = 300;
         break;
     case ENC_KNOB4:
-        st->day_night = clamp100((int)st->day_night + delta * 10);
+        st->day_night = clamp100((int)st->day_night + delta * 2);
         break;
     default:
         break;
