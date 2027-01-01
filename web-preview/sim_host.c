@@ -8,7 +8,7 @@
 #endif
 
 static uint16_t fb[VOYAGE_FB_W * VOYAGE_FB_H];
-static int32_t mono[512];
+static int32_t mono[2048];
 static int8_t enc_buf[VOYAGE_NENC];
 static uint32_t step_clock;
 static uint32_t step_counter;
@@ -57,7 +57,7 @@ EXPORT("sim_frame") void sim_frame(uint32_t ms)
 
 EXPORT("sim_audio") void sim_audio(uint32_t frames)
 {
-    if (frames > 512)
-        frames = 512;
+    if (frames > 2048)
+        frames = 2048;
     voyage_app_audio(&g_voyage, mono, frames);
 }

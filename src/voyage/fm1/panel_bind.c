@@ -74,12 +74,21 @@ void voyage_panel_poll(voyage_state *st, const int8_t enc[VOYAGE_NENC], uint16_t
     }
 }
 
+static uint8_t seq_note;
+static uint8_t seq_active;
+
 void voyage_app_tick(voyage_state *st, uint32_t step)
 {
     if (!loop_enabled)
         return;
     voyage_event ev;
     voyage_step(st, step, &ev);
-    if (ev.note && ev.velocity)
+    if (seq_active)
+        voyage_app_note_off(seq_note);
+    seq_active = 0;
+    if (ev.note && ev.velocity) {
         voyage_app_note_on(ev.note, ev.velocity);
+        seq_note = ev.note;
+        seq_active = 1;
+    }
 }
