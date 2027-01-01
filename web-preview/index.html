@@ -48,11 +48,13 @@ let master = 1023, buttons = 0, keys = 0;
 let prevKnob = KNobs.map(k => k[3]);
 
 async function boot() {
+  try {
   const res = await fetch("voyage.wasm");
   const bytes = await res.arrayBuffer();
   const mod = await WebAssembly.instantiate(bytes, {});
   wasm = mod.instance;
   ex = wasm.exports;
+  if (!ex.memory) throw new Error("mémoire wasm non exportée");
   ex._initialize();
   mem = ex.memory;
   encPtr = ex.sim_enc();
@@ -63,6 +65,10 @@ async function boot() {
   startAudio();
   requestAnimationFrame(frame);
   document.getElementById("status").textContent = "Voyage prêt — tourne les potards !";
+  } catch (e) {
+    document.getElementById("status").textContent = "ERREUR: " + e.message;
+    document.getElementById("status").style.color = "#f66";
+  }
 }
 
 function buildUI() {

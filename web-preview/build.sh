@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 "$CC" --sysroot="$FM1_WASI_SDK/share/wasi-sysroot" \
     -std=c11 -O2 -fwrapv -fno-fast-math -ffp-contract=off -DFM1_HOST_TEST \
     -mexec-model=reactor \
-    -Wl,--strip-all -Wl,-z,stack-size=131072 \
+    -Wl,--strip-all -Wl,--export-memory -Wl,-z,stack-size=131072 \
     -Wl,--initial-memory=4194304 -Wl,--max-memory=33554432 \
     -I src/voyage -I src/voyage/fm1 \
     -o web-preview/voyage.wasm \
