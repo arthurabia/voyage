@@ -23,7 +23,7 @@ void voyage_app_init(void)
 
 static uint8_t adc_to_volume(uint16_t raw)
 {
-    uint32_t v = (uint32_t)raw * VOYAGE_VOLUME_CAP / 4095u;
+    uint32_t v = (uint32_t)raw * VOYAGE_VOLUME_CAP / 1023u;
     if (v > VOYAGE_VOLUME_CAP)
         v = VOYAGE_VOLUME_CAP;
     return (uint8_t)v;

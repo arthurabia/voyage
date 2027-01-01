@@ -1,6 +1,6 @@
 #include "voyage_app.h"
 
-#define VOYAGE_SAMPLE_RATE 48000
+#define VOYAGE_SAMPLE_RATE 44100
 
 typedef struct {
     uint32_t phase;
