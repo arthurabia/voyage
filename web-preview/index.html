@@ -22,6 +22,7 @@
 <canvas id="lcd" width="240" height="240"></canvas>
 <div class="panel">
   <div id="status">chargement…</div>
+  <div id="debug" style="font-size:12px;color:#8af;font-family:monospace"></div>
   <div id="knobs"></div>
   <div class="btns">
     <button data-btn="0">ARP (boucle)</button>
@@ -89,28 +90,42 @@ function buildUI() {
   for (let i = 0; i < 27; i++) {
     const b = document.createElement("button");
     b.textContent = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"][i % 12] + (2 + Math.floor(i / 12));
-    b.onpointerdown = e => { keys |= (1 << i); b.classList.add("on"); };
-    b.onpointerup = () => { keys &= ~(1 << i); b.classList.remove("on"); };
+    b.onpointerdown = e => { keys |= (1 << i); b.classList.add("on"); pollNow(); };
+    b.onpointerup = () => { keys &= ~(1 << i); b.classList.remove("on"); pollNow(); };
     keysDiv.appendChild(b);
   }
   document.querySelectorAll(".btns button").forEach(b => {
     const bit = +b.dataset.btn;
-    b.onpointerdown = () => { buttons |= (1 << bit); };
+    b.onpointerdown = () => { buttons |= (1 << bit); pollNow(); };
     b.onpointerup = () => { buttons &= ~(1 << bit); };
   });
 }
 
-function frame(t) {
+function pollNow() {
   const dv = new DataView(mem.buffer);
   for (let i = 0; i < 8; i++) {
     const cur = i === 0 ? 0 : +document.querySelectorAll("#knobs input")[i].value;
-    let d = cur - prevKnob[i];
-    if (i > 0 && d !== 0) { dv.setInt8(encPtr + (i - 1), d > 0 ? 1 : -1, true); prevKnob[i] = cur; }
+    const d = cur - prevKnob[i];
+    if (i > 0 && d !== 0) {
+      for (let k = 0; k < Math.abs(d); k++)
+        dv.setInt8(encPtr + (i - 1), d > 0 ? 1 : -1, true);
+      prevKnob[i] = cur;
+    }
     if (i === 0) prevKnob[i] = cur;
   }
   ex.sim_poll(master, buttons, keys);
   buttons = 0;
+}
+
+function frame(t) {
+  pollNow();
   ex.sim_frame(t);
+  const dv = new DataView(mem.buffer);
+  const dbg = document.getElementById("debug");
+  dbg.textContent =
+    `onde=${dv.getUint8(statePtr+9)} gamme=${dv.getUint8(statePtr+1)} drums=${dv.getUint8(statePtr+7)}% ` +
+    `hauteur=${dv.getUint8(statePtr+10)} filtre=${dv.getUint8(statePtr+11)} tempo=${dv.getUint16(statePtr+4,true)}BPM ` +
+    `jour=${dv.getUint8(statePtr+6)}% vol=${dv.getUint8(statePtr+12)}% boucle=${ex.sim_loop() ? "ON" : "OFF"}`;
   const fb = new Uint16Array(mem.buffer, fbPtr, 240 * 240);
   const ctx = document.getElementById("lcd").getContext("2d");
   const img = ctx.createImageData(240, 240);

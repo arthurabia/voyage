@@ -40,6 +40,11 @@ EXPORT("sim_mono") int32_t *sim_mono(void)
     return mono;
 }
 
+EXPORT("sim_loop") uint8_t sim_loop(void)
+{
+    return voyage_loop_enabled();
+}
+
 EXPORT("sim_poll") void sim_poll(uint16_t master, uint32_t buttons, uint32_t keys)
 {
     voyage_panel_poll(&g_voyage, enc_buf, master, buttons, keys);
