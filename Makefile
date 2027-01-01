@@ -1,7 +1,7 @@
 CC ?= cc
 CFLAGS ?= -std=c99 -Wall -Wextra -O2
 
-SRC = src/voyage/voyage.c
+SRC = src/voyage/voyage.c src/voyage/fm1/panel_bind.c src/voyage/fm1/screen_bind.c src/voyage/fm1/audio_bind.c
 TEST = tests/test_main.c
 
 test: $(TEST) $(SRC)

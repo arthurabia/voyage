@@ -1,6 +1,8 @@
 #include "../src/voyage/voyage.h"
+#include "../src/voyage/fm1/voyage_app.h"
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 
 int main(void)
 {
@@ -68,6 +70,33 @@ int main(void)
     uint32_t phase = 0;
     int32_t s1 = voyage_render(&st, &phase, 1);
     assert(s1 >= -255 * VOYAGE_VOLUME_CAP / 100 - 1 && s1 <= 255 * VOYAGE_VOLUME_CAP / 100 + 1);
+
+    voyage_app_init();
+    assert(g_voyage.volume == VOYAGE_VOLUME_CAP);
+    assert(voyage_loop_enabled());
+    int8_t enc[VOYAGE_NENC] = {0};
+    enc[VOYAGE_ENC_KNOB1] = 10;
+    voyage_panel_poll(&g_voyage, enc, 4095, 0, 0);
+    assert(g_voyage.height == 100);
+    assert(g_voyage.volume == VOYAGE_VOLUME_CAP);
+    voyage_panel_poll(&g_voyage, enc, 0, 0, 0);
+    assert(g_voyage.volume == 0);
+    voyage_panel_poll(&g_voyage, enc, 4095, 1u << VOYAGE_BTN_ARP, 0);
+    assert(!voyage_loop_enabled());
+    voyage_panel_poll(&g_voyage, enc, 4095, 0, 1u);
+    voyage_app_note_on(0, 100);
+    voyage_panel_poll(&g_voyage, enc, 4095, 0, 0);
+    voyage_app_note_off(0);
+
+    uint16_t fb[VOYAGE_FB_W * VOYAGE_FB_H];
+    voyage_app_draw(&g_voyage, fb, 0);
+    voyage_app_draw(&g_voyage, fb, 120);
+    g_voyage.day_night = 0;
+    voyage_app_draw(&g_voyage, fb, 240);
+
+    int32_t block[64];
+    memset(block, 0, sizeof(block));
+    voyage_app_audio(&g_voyage, block, 64);
 
     printf("all voyage tests passed\n");
     return 0;
