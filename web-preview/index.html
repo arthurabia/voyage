@@ -63,7 +63,8 @@ async function boot() {
   monoPtr = ex.sim_mono();
   statePtr = ex.sim_state();
   buildUI();
-  startAudio();
+  window.addEventListener("pointerdown", ensureAudio);
+  window.addEventListener("keydown", ensureAudio);
   requestAnimationFrame(frame);
   document.getElementById("status").textContent = "Voyage prêt — tourne les potards !";
   } catch (e) {
@@ -124,18 +125,21 @@ function frame(t) {
   requestAnimationFrame(frame);
 }
 
-let audioCtx, audioQueue = 0;
-function startAudio() {
-  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  const proc = audioCtx.createScriptProcessor(1024, 0, 1);
-  proc.onaudioprocess = e => {
-    const out = e.outputBuffer.getChannelData(0);
-    const n = Math.min(512, out.length);
-    ex.sim_audio(n);
-    const dv = new Int32Array(mem.buffer, monoPtr, 512);
-    for (let i = 0; i < n; i++) out[i] = dv[i] / 8388608;
-  };
-  proc.connect(audioCtx.destination);
+let audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const proc = audioCtx.createScriptProcessor(2048, 0, 1);
+    proc.onaudioprocess = e => {
+      const out = e.outputBuffer.getChannelData(0);
+      ex.sim_audio(out.length);
+      const dv = new Int32Array(mem.buffer, monoPtr, 2048);
+      for (let i = 0; i < out.length; i++) out[i] = dv[i] / 8388608;
+    };
+    proc.connect(audioCtx.destination);
+  }
+  if (audioCtx.state === "suspended")
+    audioCtx.resume();
 }
 
 boot();
