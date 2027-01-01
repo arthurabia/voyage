@@ -1,8 +1,15 @@
 #include "voyage_app.h"
 
+#ifdef VOYAGE_HIRES
+#define SS 1
+#define VW 240
+#define VH 240
+#else
+#define SS 2
 #define VW 120
 #define VH 120
-#define WORLD_H 360
+#endif
+#define WORLD_H (VH * 3)
 
 #define CREAM 0xe71c
 #define NAVY 0x10a2
@@ -33,9 +40,9 @@ static void px(uint16_t *fb, int x, int y, uint16_t c)
 {
     if (x < 0 || y < 0 || x >= VW || y >= VH)
         return;
-    for (int j = 0; j < 2; j++)
-        for (int i = 0; i < 2; i++)
-            fb[(y * 2 + j) * VOYAGE_FB_W + x * 2 + i] = c;
+    for (int j = 0; j < SS; j++)
+        for (int i = 0; i < SS; i++)
+            fb[(y * SS + j) * VOYAGE_FB_W + x * SS + i] = c;
 }
 
 static void rect_px(uint16_t *fb, int x, int y, int w, int h, uint16_t c)
@@ -205,13 +212,13 @@ void voyage_app_draw(const voyage_state *st, uint16_t *fb, uint32_t frame)
     }
 
     int base = cam_y;
-    int ty = 292 - base;
+    int ty = VH * 2 + VH - 28 - base;
     if (ty > -20 && ty < VH)
         draw_loco(fb, 28, ty, frame, day);
-    int py = 168 - base;
+    int py = VH + VH - 52 - base;
     if (py > -14 && py < VH)
         draw_plane(fb, 38, py, frame, day);
-    int ry = 48 - base;
+    int ry = VH - 72 - base;
     if (ry > -14 && ry < VH)
         draw_ship(fb, 42, ry, frame, day);
 
