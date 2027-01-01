@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Voyage — aperçu FM-1</title>
+<style>
+  body { background:#111; color:#eee; font-family:system-ui,sans-serif; display:flex; gap:24px; padding:20px; flex-wrap:wrap; }
+  canvas { image-rendering:pixelated; width:480px; height:480px; background:#000; border-radius:8px; }
+  .panel { display:flex; flex-direction:column; gap:8px; width:340px; }
+  .knob { display:flex; align-items:center; gap:8px; }
+  .knob label { width:110px; font-size:13px; }
+  .knob input { flex:1; }
+  .keys { display:grid; grid-template-columns:repeat(9,1fr); gap:3px; margin-top:10px; }
+  .keys button { height:44px; border:1px solid #444; background:#222; color:#eee; border-radius:4px; }
+  .keys button.on { background:#f80; }
+  .btns { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+  .btns button { padding:8px 10px; border:1px solid #444; background:#222; color:#eee; border-radius:4px; }
+  #status { font-size:12px; color:#8f8; }
+</style>
+</head>
+<body>
+<canvas id="lcd" width="240" height="240"></canvas>
+<div class="panel">
+  <div id="status">chargement…</div>
+  <div id="knobs"></div>
+  <div class="btns">
+    <button data-btn="0">ARP (boucle)</button>
+    <button data-btn="1">OCT−</button>
+    <button data-btn="2">OCT+</button>
+    <button data-btn="4">One-shot</button>
+  </div>
+  <div class="keys" id="keys"></div>
+</div>
+<script>
+const KNobs = [
+  ["MASTER (volume)", 0, 1023, 1023],
+  ["PROGRAM (onde)", 0, 4, 0],
+  ["SELECT (gamme)", 0, 7, 0],
+  ["ALGORITHM (drums)", 0, 10, 0],
+  ["KNOB 1 (hauteur)", 0, 10, 0],
+  ["KNOB 2 (filtre)", 0, 10, 6],
+  ["KNOB 3 (tempo)", 3, 30, 9],
+  ["KNOB 4 (jour/nuit)", 0, 10, 10]
+];
+const encMap = [1, 2, 3, 4, 5, 6, 7, 8];
+let wasm, mem, ex, encPtr, fbPtr, monoPtr, statePtr;
+let master = 1023, buttons = 0, keys = 0;
+let prevKnob = KNobs.map(k => k[3]);
+
+async function boot() {
+  const res = await fetch("voyage.wasm");
+  const bytes = await res.arrayBuffer();
+  const mod = await WebAssembly.instantiate(bytes, {});
+  wasm = mod.instance;
+  ex = wasm.exports;
+  ex._initialize();
+  mem = ex.memory;
+  encPtr = ex.sim_enc();
+  fbPtr = ex.sim_fb();
+  monoPtr = ex.sim_mono();
+  statePtr = ex.sim_state();
+  buildUI();
+  startAudio();
+  requestAnimationFrame(frame);
+  document.getElementById("status").textContent = "Voyage prêt — tourne les potards !";
+}
+
+function buildUI() {
+  const div = document.getElementById("knobs");
+  KNobs.forEach((k, i) => {
+    const row = document.createElement("div");
+    row.className = "knob";
+    row.innerHTML = `<label>${k[0]}</label>`;
+    const inp = document.createElement("input");
+    inp.type = "range"; inp.min = k[1]; inp.max = k[2]; inp.step = 1; inp.value = k[3];
+    inp.oninput = () => { if (i === 0) master = +inp.value; };
+    row.appendChild(inp);
+    div.appendChild(row);
+  });
+  const keysDiv = document.getElementById("keys");
+  for (let i = 0; i < 27; i++) {
+    const b = document.createElement("button");
+    b.textContent = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"][i % 12] + (2 + Math.floor(i / 12));
+    b.onpointerdown = e => { keys |= (1 << i); b.classList.add("on"); };
+    b.onpointerup = () => { keys &= ~(1 << i); b.classList.remove("on"); };
+    keysDiv.appendChild(b);
+  }
+  document.querySelectorAll(".btns button").forEach(b => {
+    const bit = +b.dataset.btn;
+    b.onpointerdown = () => { buttons |= (1 << bit); };
+    b.onpointerup = () => { buttons &= ~(1 << bit); };
+  });
+}
+
+function frame(t) {
+  const dv = new DataView(mem.buffer);
+  for (let i = 0; i < 8; i++) {
+    const cur = i === 0 ? 0 : +document.querySelectorAll("#knobs input")[i].value;
+    let d = cur - prevKnob[i];
+    if (i > 0 && d !== 0) { dv.setInt8(encPtr + (i - 1), d > 0 ? 1 : -1, true); prevKnob[i] = cur; }
+    if (i === 0) prevKnob[i] = cur;
+  }
+  ex.sim_poll(master, buttons, keys);
+  buttons = 0;
+  ex.sim_frame(t);
+  const fb = new Uint16Array(mem.buffer, fbPtr, 240 * 240);
+  const ctx = document.getElementById("lcd").getContext("2d");
+  const img = ctx.createImageData(240, 240);
+  for (let i = 0; i < 240 * 240; i++) {
+    const c = fb[i];
+    img.data[i * 4] = ((c >> 11) & 31) * 255 / 31;
+    img.data[i * 4 + 1] = ((c >> 5) & 63) * 255 / 63;
+    img.data[i * 4 + 2] = (c & 31) * 255 / 31;
+    img.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  requestAnimationFrame(frame);
+}
+
+let audioCtx, audioQueue = 0;
+function startAudio() {
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const proc = audioCtx.createScriptProcessor(1024, 0, 1);
+  proc.onaudioprocess = e => {
+    const out = e.outputBuffer.getChannelData(0);
+    const n = Math.min(512, out.length);
+    ex.sim_audio(n);
+    const dv = new Int32Array(mem.buffer, monoPtr, 512);
+    for (let i = 0; i < n; i++) out[i] = dv[i] / 8388608;
+  };
+  proc.connect(audioCtx.destination);
+}
+
+boot();
+</script>
+</body>
+</html>
