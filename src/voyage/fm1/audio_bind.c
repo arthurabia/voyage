@@ -106,7 +106,7 @@ void voyage_app_audio(const voyage_state *st, int32_t *block, unsigned frames)
             drum_pending = 0;
         }
         step_pos++;
-        int32_t out = mix * st->volume / 100 / 4;
-        block[f] = out > 8388607 ? 8388607 : out < -8388608 ? -8388608 : out;
+        int64_t out = (int64_t)mix * st->volume * 4096 / 100;
+        block[f] = out > 8388607 ? 8388607 : out < -8388608 ? -8388608 : (int32_t)out;
     }
 }
