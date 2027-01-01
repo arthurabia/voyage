@@ -1,0 +1,74 @@
+#include "../src/voyage/voyage.h"
+#include <assert.h>
+#include <stdio.h>
+
+int main(void)
+{
+    voyage_state st;
+    voyage_init(&st);
+
+    assert(st.tempo_bpm == VOYAGE_DEFAULT_TEMPO);
+    assert(st.day_night == 100);
+    assert(st.drum_level == 0);
+    assert(st.volume == VOYAGE_VOLUME_CAP);
+
+    voyage_on_encoder(&st, ENC_MASTER, 50);
+    assert(st.volume == VOYAGE_VOLUME_CAP);
+    voyage_on_encoder(&st, ENC_MASTER, -100);
+    assert(st.volume == 0);
+
+    voyage_on_encoder(&st, ENC_KNOB1, 3);
+    assert(st.height == 30 && voyage_zone(st.height) == VOYAGE_ZONE_TRAIN);
+    voyage_on_encoder(&st, ENC_KNOB1, 3);
+    assert(st.height == 60 && voyage_zone(st.height) == VOYAGE_ZONE_PLANE);
+    voyage_on_encoder(&st, ENC_KNOB1, 4);
+    assert(st.height == 100 && voyage_zone(st.height) == VOYAGE_ZONE_ROCKET);
+
+    assert(voyage_drum_pattern_index(0) == 255);
+    assert(voyage_drum_mask(0, 0) == 0);
+    assert(voyage_drum_pattern_index(1) == 0);
+    assert(voyage_drum_pattern_index(100) == VOYAGE_DRUM_PATTERNS - 1);
+    assert(voyage_drum_mask(100, 1) & 0x4);
+
+    voyage_state day;
+    voyage_init(&day);
+    day.day_night = 100;
+    voyage_event a, b;
+    voyage_step(&day, 0, &a);
+    voyage_step(&day, 0, &b);
+    assert(a.note == b.note);
+    assert(a.note == voyage_scale_note(&day, 0));
+    assert(a.velocity > 0);
+
+    voyage_state night;
+    voyage_init(&night);
+    night.day_night = 0;
+    int all_in_scale = 1;
+    for (uint32_t s = 0; s < 64; s++) {
+        voyage_event ev;
+        voyage_step(&night, s, &ev);
+        if (ev.note == 0)
+            continue;
+        int ok = 0;
+        for (uint8_t d = 0; d < 24; d++)
+            if (voyage_scale_note(&night, d) == ev.note)
+                ok = 1;
+        if (!ok)
+            all_in_scale = 0;
+    }
+    assert(all_in_scale);
+
+    voyage_on_encoder(&st, ENC_SELECT, 1);
+    assert(st.scale == 1);
+    voyage_on_encoder(&st, ENC_PROGRAM, 1);
+    assert(st.wave == 1);
+    voyage_on_encoder(&st, ENC_KNOB3, 100);
+    assert(st.tempo_bpm == 300);
+
+    uint32_t phase = 0;
+    int32_t s1 = voyage_render(&st, &phase, 1);
+    assert(s1 >= -255 * VOYAGE_VOLUME_CAP / 100 - 1 && s1 <= 255 * VOYAGE_VOLUME_CAP / 100 + 1);
+
+    printf("all voyage tests passed\n");
+    return 0;
+}
