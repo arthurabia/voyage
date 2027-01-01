@@ -13,7 +13,7 @@ static int8_t enc_buf[VOYAGE_NENC];
 static uint32_t step_clock;
 static uint32_t step_counter;
 
-EXPORT("_initialize") void sim_init(void)
+EXPORT("sim_init") void sim_init(void)
 {
     voyage_app_init();
     step_clock = 0;

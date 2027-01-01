@@ -56,6 +56,7 @@ async function boot() {
   ex = wasm.exports;
   if (!ex.memory) throw new Error("mémoire wasm non exportée");
   ex._initialize();
+  ex.sim_init();
   mem = ex.memory;
   encPtr = ex.sim_enc();
   fbPtr = ex.sim_fb();
