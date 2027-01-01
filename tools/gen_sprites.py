@@ -3,12 +3,21 @@
 import os
 
 TRANSPARENT = 0xF81F
-K = 0x0000
 OUT = os.path.join(os.path.dirname(__file__), "..", "src", "voyage", "fm1", "sprites.h")
+
+PALETTE_HEX = ["#ddcf99", "#cca87b", "#b97a60", "#9c524e", "#774251", "#4b3d44",
+               "#4e5463", "#5b7d73", "#8e9f7d", "#645355", "#8c7c79", "#a99c8d",
+               "#7d7b62", "#aaa25d", "#846d59", "#a88a5e"]
+PALETTE = [tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in PALETTE_HEX]
+PALETTE_565 = [((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3) for (r, g, b) in PALETTE]
 
 
 def rgb(r, g, b):
-    return ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3)
+    d = [(r - pr) ** 2 + (g - pg) ** 2 + (b - pb) ** 2 for (pr, pg, pb) in PALETTE]
+    return PALETTE_565[d.index(min(d))]
+
+
+K = rgb(10, 10, 14)
 
 
 class C:

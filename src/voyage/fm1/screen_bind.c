@@ -5,14 +5,20 @@
 #define VH 240
 #define WORLD_H (VH * 3)
 
-#define SKY_DAY_TOP 0x529d
-#define SKY_DAY_BOT 0xdef5
-#define SKY_NIGHT_TOP 0x0008
-#define SKY_NIGHT_BOT 0x2a10
-#define GROUND_DAY 0x7da0
-#define GROUND_NIGHT 0x1041
-#define STAR 0xffff
-#define INK 0x1863
+#define PAL00 0xde73
+#define PAL03 0x9a89
+#define PAL04 0x720a
+#define PAL05 0x49e8
+#define PAL11 0xacf1
+#define PAL13 0xad0b
+#define SKY_DAY_TOP PAL00
+#define SKY_DAY_BOT PAL11
+#define SKY_NIGHT_TOP PAL05
+#define SKY_NIGHT_BOT PAL04
+#define GROUND_DAY PAL13
+#define GROUND_NIGHT PAL05
+#define STAR PAL00
+#define INK PAL05
 
 static uint16_t lerp565(uint16_t a, uint16_t b, uint8_t t)
 {
@@ -105,7 +111,9 @@ void voyage_app_draw(const voyage_state *st, uint16_t *fb, uint32_t frame)
 {
     uint8_t day = st->day_night;
     uint8_t night = (uint8_t)(100 - day);
-    int cam_y = (100 - st->height) * (WORLD_H - VH) / 100;
+    uint32_t t = st->height;
+    uint32_t ease = t * t * (300 - 2 * t) / 10000;
+    int cam_y = (int)((100 - ease) * (WORLD_H - VH) / 100);
     static uint32_t scroll_acc;
     scroll_acc += 1 + st->cutoff / 20;
     int scroll = (int)(scroll_acc >> 3);
@@ -127,7 +135,7 @@ void voyage_app_draw(const voyage_state *st, uint16_t *fb, uint32_t frame)
                     if (hash2(lx, ly) % 17 == 0)
                         c = lerp565(gnd, INK, 20);
                     if (ly >= 214 && ly <= 220 && (lx % 8) < 5)
-                        c = 0x5a50;
+                        c = PAL05;
                     if (ly >= 222 && (lx % 8) < 6)
                         c = INK;
                 } else if (ly > 120 && ly < 190) {
@@ -196,15 +204,15 @@ void voyage_app_draw(const voyage_state *st, uint16_t *fb, uint32_t frame)
         blit(fb, sh, SPR_SHIP_W, SPR_SHIP_H, 45, ry);
     }
 
-    uint16_t hc = day > 50 ? INK : 0xe71c;
+    uint16_t hc = day > 50 ? INK : PAL00;
     char buf[16];
-    uint16_t t = st->tempo_bpm;
-    buf[0] = (char)('0' + t / 100);
-    buf[1] = (char)('0' + (t / 10) % 10);
-    buf[2] = (char)('0' + t % 10);
+    uint16_t tp = st->tempo_bpm;
+    buf[0] = (char)('0' + tp / 100);
+    buf[1] = (char)('0' + (tp / 10) % 10);
+    buf[2] = (char)('0' + tp % 10);
     buf[3] = ' '; buf[4] = 'b'; buf[5] = 'p'; buf[6] = 'm'; buf[7] = 0;
     draw_text(fb, 4, 5, buf, hc);
-    draw_heart(fb, 44, 4, day > 50 ? 0xf800 : 0x841f);
+    draw_heart(fb, 44, 4, PAL03);
     buf[0] = (char)('0' + day / 100);
     buf[1] = (char)('0' + (day / 10) % 10);
     buf[2] = (char)('0' + day % 10);
