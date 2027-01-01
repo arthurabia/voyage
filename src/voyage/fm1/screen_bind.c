@@ -98,42 +98,56 @@ static void draw_heart(uint16_t *fb, int x, int y, uint16_t c)
 
 static void draw_loco(uint16_t *fb, int x, int y, uint32_t frame, uint8_t day)
 {
-    uint16_t body = LOCO, dark = LOCO_DARK, win = WINDOW;
-    if (day <= 50) { body = 0x8fce; dark = 0x5a8c; win = 0xdef5; }
-    rect_px(fb, x + 10, y + 6, 22, 8, body);
-    rect_px(fb, x + 30, y + 8, 4, 6, dark);
-    rect_px(fb, x + 28, y + 2, 3, 5, dark);
-    rect_px(fb, x + 20, y + 4, 4, 3, dark);
-    rect_px(fb, x + 2, y, 8, 14, body);
-    rect_px(fb, x + 4, y + 2, 4, 4, win);
-    rect_px(fb, x - 12, y + 5, 13, 9, dark);
-    rect_px(fb, x - 10, y + 3, 9, 2, INK);
-    rect_px(fb, x + 34, y + 12, 3, 3, dark);
-    rect_px(fb, x + 4, y + 14, 4, 4, INK);
-    rect_px(fb, x + 14, y + 14, 5, 4, INK);
-    rect_px(fb, x + 24, y + 14, 5, 4, INK);
-    rect_px(fb, x + 6, y + 15, 1, 2, win);
-    rect_px(fb, x + 16, y + 15, 1, 2, win);
-    rect_px(fb, x + 26, y + 15, 1, 2, win);
+    uint16_t body = LOCO, dark = LOCO_DARK, win = WINDOW, wheel = 0xf800;
+    if (day <= 50) { body = 0x8fce; dark = 0x5a8c; win = 0xdef5; wheel = 0xd840; }
+    rect_px(fb, x, y + 9, 13, 11, dark);
+    rect_px(fb, x + 2, y + 6, 9, 3, INK);
+    rect_px(fb, x + 14, y, 10, 20, body);
+    rect_px(fb, x + 13, y - 2, 12, 2, dark);
+    rect_px(fb, x + 16, y + 3, 5, 5, win);
+    rect_px(fb, x + 24, y + 7, 22, 11, body);
+    rect_px(fb, x + 46, y + 6, 4, 12, dark);
+    rect_px(fb, x + 43, y + 1, 5, 2, dark);
+    rect_px(fb, x + 44, y + 3, 3, 4, dark);
+    rect_px(fb, x + 34, y + 4, 4, 3, dark);
+    rect_px(fb, x + 14, y + 18, 34, 2, INK);
+    rect_px(fb, x + 50, y + 16, 5, 1, dark);
+    rect_px(fb, x + 51, y + 17, 4, 1, dark);
+    rect_px(fb, x + 52, y + 18, 3, 1, dark);
+    rect_px(fb, x + 53, y + 19, 2, 1, dark);
+    rect_px(fb, x + 28, y + 20, 8, 8, wheel);
+    rect_px(fb, x + 37, y + 20, 8, 8, wheel);
+    rect_px(fb, x + 31, y + 23, 2, 2, INK);
+    rect_px(fb, x + 40, y + 23, 2, 2, INK);
+    rect_px(fb, x + 47, y + 24, 4, 4, wheel);
+    rect_px(fb, x + 48, y + 25, 2, 2, INK);
+    rect_px(fb, x + 4, y + 22, 4, 4, wheel);
+    rect_px(fb, x + 10, y + 22, 4, 4, wheel);
+    rect_px(fb, x + 5, y + 23, 2, 2, INK);
+    rect_px(fb, x + 11, y + 23, 2, 2, INK);
     int p = (int)(frame / 6) % 4;
-    rect_px(fb, x + 28 + p, y - 2 - p, 3 - (p > 1), 3 - (p > 1), 0x7b8c);
-    rect_px(fb, x + 30 + p * 2, y - 4 - p, 2, 2, 0x7b8c);
+    rect_px(fb, x + 44 + p, y - 1 - p, 3, 3, 0x7b8c);
+    rect_px(fb, x + 47 + p * 2, y - 3 - p, 2, 2, 0x7b8c);
 }
 
 static void draw_plane(uint16_t *fb, int x, int y, uint32_t frame, uint8_t day)
 {
-    uint16_t body = PLANE, win = WINDOW;
-    if (day <= 50) { body = 0x6fde; win = 0xdef5; }
-    rect_px(fb, x, y + 5, 24, 5, body);
-    rect_px(fb, x + 8, y + 1, 5, 9, body);
-    rect_px(fb, x - 7, y + 7, 7, 3, body);
-    rect_px(fb, x - 6, y + 3, 3, 4, body);
-    rect_px(fb, x + 10, y + 6, 3, 2, win);
+    uint16_t body = PLANE, dark = 0xf800, win = WINDOW;
+    if (day <= 50) { body = 0x6fde; dark = 0xd840; win = 0xdef5; }
+    rect_px(fb, x, y + 8, 34, 7, body);
+    rect_px(fb, x + 30, y + 7, 5, 9, dark);
+    rect_px(fb, x + 12, y + 2, 6, 13, body);
+    rect_px(fb, x + 14, y + 4, 3, 4, win);
+    rect_px(fb, x - 8, y + 10, 9, 4, body);
+    rect_px(fb, x - 7, y + 4, 3, 6, dark);
+    rect_px(fb, x + 8, y + 15, 18, 3, dark);
+    rect_px(fb, x + 12, y + 18, 4, 3, dark);
+    rect_px(fb, x + 22, y + 18, 4, 3, body);
     if ((frame / 4) % 2) {
-        rect_px(fb, x + 25, y + 2, 1, 10, INK);
+        rect_px(fb, x + 36, y + 4, 1, 13, INK);
     } else {
-        rect_px(fb, x + 24, y + 3, 3, 1, INK);
-        rect_px(fb, x + 24, y + 9, 3, 1, INK);
+        rect_px(fb, x + 35, y + 5, 3, 1, INK);
+        rect_px(fb, x + 35, y + 14, 3, 1, INK);
     }
 }
 
@@ -212,12 +226,12 @@ void voyage_app_draw(const voyage_state *st, uint16_t *fb, uint32_t frame)
     }
 
     int base = cam_y;
-    int ty = VH * 2 + VH - 28 - base;
-    if (ty > -20 && ty < VH)
-        draw_loco(fb, 28, ty, frame, day);
-    int py = VH + VH - 52 - base;
-    if (py > -14 && py < VH)
-        draw_plane(fb, 38, py, frame, day);
+    int ty = VH * 2 + VH - 30 - base;
+    if (ty > -32 && ty < VH)
+        draw_loco(fb, 20, ty, frame, day);
+    int py = VH + VH - 56 - base;
+    if (py > -24 && py < VH)
+        draw_plane(fb, 34, py, frame, day);
     int ry = VH - 72 - base;
     if (ry > -14 && ry < VH)
         draw_ship(fb, 42, ry, frame, day);

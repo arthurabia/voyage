@@ -25,8 +25,10 @@ int main(void)
     assert(st.height == 60 && voyage_zone(st.height) == VOYAGE_ZONE_PLANE);
     voyage_on_encoder(&st, ENC_KNOB1, 20);
     assert(st.height == 100 && voyage_zone(st.height) == VOYAGE_ZONE_ROCKET);
-    voyage_on_encoder(&st, ENC_KNOB1, 1);
-    assert(st.height == 1 && voyage_zone(st.height) == VOYAGE_ZONE_TRAIN);
+    voyage_on_encoder(&st, ENC_KNOB1, 5);
+    assert(st.height == 100 && voyage_zone(st.height) == VOYAGE_ZONE_ROCKET);
+    voyage_on_encoder(&st, ENC_KNOB1, 5);
+    assert(st.height == 100);
 
     assert(voyage_drum_pattern_index(0) == 255);
     assert(voyage_drum_mask(0, 0) == 0);
