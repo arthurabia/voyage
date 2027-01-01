@@ -166,10 +166,13 @@ void voyage_step(const voyage_state *st, uint32_t step, voyage_event *ev)
             arp_degree = (uint8_t)(pos % len);
         else
             arp_degree = (uint8_t)(len * 2 - 2 - pos);
+        uint8_t oct = (uint8_t)(st->height * 3 / 100);
+        voyage_state tmp = *st;
+        tmp.root = (uint8_t)(st->root + oct * 12);
         if (st->day_night >= 50 || rng_next() % 100 < st->day_night)
-            ev->note = voyage_scale_note(st, (uint8_t)((degree + arp_degree) % len));
+            ev->note = voyage_scale_note(&tmp, (uint8_t)((degree + arp_degree) % len));
         else
-            ev->note = voyage_scale_note(st, (uint8_t)(rng_next() % len));
+            ev->note = voyage_scale_note(&tmp, (uint8_t)(rng_next() % len));
         ev->velocity = (uint8_t)(70 + (st->day_night / 10));
         ev->is_drum = 0;
     }

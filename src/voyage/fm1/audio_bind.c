@@ -3,11 +3,28 @@
 #define VOYAGE_SAMPLE_RATE 44100
 
 typedef struct {
+    uint8_t wave;
+    uint8_t decay;
+    uint8_t filter_env;
+    uint8_t detune;
+} timbre;
+
+static const timbre TIMBRES[VOYAGE_WAVES] = {
+    {0, 30, 55, 3},
+    {3, 90, 25, 2},
+    {2, 60, 80, 8},
+    {0, 8, 35, 10},
+    {1, 75, 65, 5}
+};
+
+typedef struct {
     uint32_t phase;
     uint32_t inc;
     uint8_t note;
     uint8_t vel;
     uint8_t active;
+    uint8_t releasing;
+    uint16_t env;
     int32_t lp;
 } voice;
 
@@ -41,11 +58,13 @@ static int16_t osc_sample(uint8_t wave, uint32_t phase)
 void voyage_app_note_on(uint8_t degree, uint8_t velocity)
 {
     for (unsigned i = 0; i < VOYAGE_VOICES; i++) {
-        if (!voices[i].active) {
+        if (!voices[i].active || voices[i].releasing) {
             voices[i].active = 1;
+            voices[i].releasing = 0;
             voices[i].note = degree;
             voices[i].vel = velocity;
             voices[i].inc = note_inc(degree);
+            voices[i].env = 65535;
             voices[i].lp = 0;
             return;
         }
@@ -53,13 +72,16 @@ void voyage_app_note_on(uint8_t degree, uint8_t velocity)
     voices[0].note = degree;
     voices[0].vel = velocity;
     voices[0].inc = note_inc(degree);
+    voices[0].env = 65535;
+    voices[0].releasing = 0;
+    voices[0].active = 1;
 }
 
 void voyage_app_note_off(uint8_t degree)
 {
     for (unsigned i = 0; i < VOYAGE_VOICES; i++)
-        if (voices[i].active && voices[i].note == degree)
-            voices[i].active = 0;
+        if (voices[i].active && !voices[i].releasing && voices[i].note == degree)
+            voices[i].releasing = 1;
 }
 
 void voyage_app_oneshot(uint8_t zone)
@@ -84,8 +106,8 @@ static int16_t drum_hit(uint8_t mask)
 
 void voyage_app_audio(const voyage_state *st, int32_t *block, unsigned frames)
 {
+    const timbre *tm = &TIMBRES[st->wave % VOYAGE_WAVES];
     uint8_t level = st->drum_level;
-    int32_t cutoff_a = st->cutoff * 255 / 100;
     uint32_t step_len = (uint32_t)(VOYAGE_SAMPLE_RATE * 60u / ((uint32_t)st->tempo_bpm * 4u));
     for (unsigned f = 0; f < frames; f++) {
         if (level && step_pos >= step_len) {
@@ -94,12 +116,28 @@ void voyage_app_audio(const voyage_state *st, int32_t *block, unsigned frames)
         }
         int32_t mix = 0;
         for (unsigned v = 0; v < VOYAGE_VOICES; v++) {
-            if (!voices[v].active)
+            voice *vc = &voices[v];
+            if (!vc->active)
                 continue;
-            voices[v].phase += voices[v].inc;
-            int32_t s = osc_sample(st->wave, voices[v].phase);
-            voices[v].lp += (s - voices[v].lp) * cutoff_a / 256;
-            mix += voices[v].lp * voices[v].vel / 127;
+            vc->phase += vc->inc;
+            if (vc->releasing) {
+                if (vc->env > 900) vc->env -= 900; else { vc->env = 0; vc->active = 0; continue; }
+            } else if (vc->env > 65535 - 4000) {
+                vc->env = 65535;
+            } else {
+                vc->env += 4000;
+                uint16_t sustain = (uint16_t)(65535 * (100 - tm->decay) / 100);
+                if (vc->env > sustain && !vc->releasing) {
+                    uint16_t d = (uint16_t)(vc->env - sustain);
+                    vc->env = (uint16_t)(sustain + d * 97 / 100);
+                }
+            }
+            int32_t s = osc_sample(tm->wave, vc->phase)
+                      + osc_sample(tm->wave, vc->phase + (vc->inc >> tm->detune));
+            int32_t cutoff = st->cutoff * 255 / 100 + (int32_t)(vc->env >> 16) * tm->filter_env * 2;
+            if (cutoff > 255) cutoff = 255;
+            vc->lp += (s - vc->lp) * cutoff / 256;
+            mix += vc->lp * vc->vel * vc->env / 127 / 65535;
         }
         if (drum_pending) {
             mix += drum_hit(drum_pending) * level / 100;
