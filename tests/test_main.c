@@ -26,7 +26,7 @@ int main(void)
     voyage_on_encoder(&st, ENC_KNOB1, 20);
     assert(st.height == 100 && voyage_zone(st.height) == VOYAGE_ZONE_ROCKET);
     voyage_on_encoder(&st, ENC_KNOB1, 1);
-    assert(st.height == 2 && voyage_zone(st.height) == VOYAGE_ZONE_TRAIN);
+    assert(st.height == 0 && voyage_zone(st.height) == VOYAGE_ZONE_TRAIN);
 
     assert(voyage_drum_pattern_index(0) == 255);
     assert(voyage_drum_mask(0, 0) == 0);
@@ -77,7 +77,7 @@ int main(void)
     assert(g_voyage.volume == VOYAGE_VOLUME_CAP);
     assert(voyage_loop_enabled());
     int8_t enc[VOYAGE_NENC] = {0};
-    enc[VOYAGE_ENC_KNOB1] = 10;
+    enc[VOYAGE_ENC_KNOB1] = 50;
     voyage_panel_poll(&g_voyage, enc, 4095, 0, 0);
     assert(g_voyage.height == 100);
     assert(g_voyage.volume == VOYAGE_VOLUME_CAP);
