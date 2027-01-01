@@ -7,13 +7,17 @@
 #define CREAM 0xe71c
 #define NAVY 0x10a2
 #define INK 0x1863
-#define TRAIN_GREEN 0x65ac
-#define PLANE_BLUE 0x2dd8
-#define ROCKET_RED 0xd840
+#define LOCO 0x65ac
+#define LOCO_DARK 0x3a6b
+#define PLANE 0x2dd8
+#define SHIP 0xc638
 #define WINDOW 0xfff8
 #define STAR 0xffff
 #define GROUND 0x9bd4
+#define GROUND_DARK 0x6aa2
 #define CLOUD 0xf7bd
+#define SKY_NIGHT 0x0008
+#define SKY2_NIGHT 0x18a3
 
 static uint16_t lerp565(uint16_t a, uint16_t b, uint8_t t)
 {
@@ -85,37 +89,61 @@ static void draw_heart(uint16_t *fb, int x, int y, uint16_t c)
     px(fb, x + 2, y + 4, c);
 }
 
-static void draw_train(uint16_t *fb, int x, int y)
+static void draw_loco(uint16_t *fb, int x, int y, uint32_t frame, uint8_t day)
 {
-    rect_px(fb, x, y + 4, 8, 6, TRAIN_GREEN);
-    rect_px(fb, x + 8, y, 6, 10, TRAIN_GREEN);
-    rect_px(fb, x + 14, y + 3, 8, 7, TRAIN_GREEN);
-    rect_px(fb, x + 21, y, 3, 10, TRAIN_GREEN);
-    rect_px(fb, x + 10, y + 2, 3, 3, WINDOW);
-    rect_px(fb, x + 16, y + 5, 4, 3, WINDOW);
-    rect_px(fb, x + 2, y + 10, 4, 3, INK);
-    rect_px(fb, x + 9, y + 10, 4, 3, INK);
-    rect_px(fb, x + 16, y + 10, 4, 3, INK);
-    rect_px(fb, x + 22, y - 2, 1, 2, 0x7b8c);
+    uint16_t body = LOCO, dark = LOCO_DARK, win = WINDOW;
+    if (day <= 50) { body = 0x8fce; dark = 0x5a8c; win = 0xdef5; }
+    rect_px(fb, x + 10, y + 6, 22, 8, body);
+    rect_px(fb, x + 30, y + 8, 4, 6, dark);
+    rect_px(fb, x + 28, y + 2, 3, 5, dark);
+    rect_px(fb, x + 20, y + 4, 4, 3, dark);
+    rect_px(fb, x + 2, y, 8, 14, body);
+    rect_px(fb, x + 4, y + 2, 4, 4, win);
+    rect_px(fb, x - 12, y + 5, 13, 9, dark);
+    rect_px(fb, x - 10, y + 3, 9, 2, INK);
+    rect_px(fb, x + 34, y + 12, 3, 3, dark);
+    rect_px(fb, x + 4, y + 14, 4, 4, INK);
+    rect_px(fb, x + 14, y + 14, 5, 4, INK);
+    rect_px(fb, x + 24, y + 14, 5, 4, INK);
+    rect_px(fb, x + 6, y + 15, 1, 2, win);
+    rect_px(fb, x + 16, y + 15, 1, 2, win);
+    rect_px(fb, x + 26, y + 15, 1, 2, win);
+    int p = (int)(frame / 6) % 4;
+    rect_px(fb, x + 28 + p, y - 2 - p, 3 - (p > 1), 3 - (p > 1), 0x7b8c);
+    rect_px(fb, x + 30 + p * 2, y - 4 - p, 2, 2, 0x7b8c);
 }
 
-static void draw_plane(uint16_t *fb, int x, int y)
+static void draw_plane(uint16_t *fb, int x, int y, uint32_t frame, uint8_t day)
 {
-    rect_px(fb, x, y + 3, 16, 4, PLANE_BLUE);
-    rect_px(fb, x + 5, y, 4, 9, PLANE_BLUE);
-    rect_px(fb, x - 4, y + 5, 5, 2, PLANE_BLUE);
-    rect_px(fb, x + 6, y + 4, 3, 2, WINDOW);
+    uint16_t body = PLANE, win = WINDOW;
+    if (day <= 50) { body = 0x6fde; win = 0xdef5; }
+    rect_px(fb, x, y + 5, 24, 5, body);
+    rect_px(fb, x + 8, y + 1, 5, 9, body);
+    rect_px(fb, x - 7, y + 7, 7, 3, body);
+    rect_px(fb, x - 6, y + 3, 3, 4, body);
+    rect_px(fb, x + 10, y + 6, 3, 2, win);
+    if ((frame / 4) % 2) {
+        rect_px(fb, x + 25, y + 2, 1, 10, INK);
+    } else {
+        rect_px(fb, x + 24, y + 3, 3, 1, INK);
+        rect_px(fb, x + 24, y + 9, 3, 1, INK);
+    }
 }
 
-static void draw_rocket(uint16_t *fb, int x, int y, uint32_t frame)
+static void draw_ship(uint16_t *fb, int x, int y, uint32_t frame, uint8_t day)
 {
-    rect_px(fb, x + 4, y, 5, 12, ROCKET_RED);
-    rect_px(fb, x + 5, y - 3, 3, 3, WINDOW);
-    rect_px(fb, x + 1, y + 9, 3, 5, NAVY);
-    rect_px(fb, x + 9, y + 9, 3, 5, NAVY);
-    if ((frame / 8) % 2) {
-        rect_px(fb, x + 5, y + 12, 3, 2, 0xfb40);
-        rect_px(fb, x + 6, y + 14, 1, 2, 0xffe0);
+    uint16_t body = SHIP, dark = day > 50 ? 0x8418 : 0x5a8c;
+    rect_px(fb, x + 6, y + 4, 14, 4, body);
+    rect_px(fb, x + 8, y + 2, 4, 3, day > 50 ? WINDOW : 0xdef5);
+    rect_px(fb, x, y, 6, 3, dark);
+    rect_px(fb, x + 20, y, 6, 3, dark);
+    rect_px(fb, x, y + 9, 6, 3, dark);
+    rect_px(fb, x + 20, y + 9, 6, 3, dark);
+    rect_px(fb, x + 2, y + 3, 2, 6, dark);
+    rect_px(fb, x + 22, y + 3, 2, 6, dark);
+    if ((frame / 6) % 2) {
+        rect_px(fb, x + 26, y + 1, 2, 2, 0xfb40);
+        rect_px(fb, x + 26, y + 9, 2, 2, 0xfb40);
     }
 }
 
@@ -123,11 +151,11 @@ static void checker_border(uint16_t *fb, uint8_t day)
 {
     uint16_t c = day > 50 ? NAVY : CREAM;
     for (int x = 0; x < VW; x++)
-        for (int y = 0; y < 6; y++)
+        for (int y = 0; y < 5; y++)
             if ((x + y) % 2 == 0)
                 px(fb, x, y, c);
     for (int x = 0; x < VW; x++)
-        for (int y = VH - 6; y < VH; y++)
+        for (int y = VH - 5; y < VH; y++)
             if ((x + y) % 2 == 0)
                 px(fb, x, y, c);
 }
@@ -136,35 +164,36 @@ void voyage_app_draw(const voyage_state *st, uint16_t *fb, uint32_t frame)
 {
     uint8_t day = st->day_night;
     int cam_y = (100 - st->height) * (WORLD_H - VH) / 100;
-    int scroll = (int)((uint32_t)frame * (1 + st->cutoff / 10) / 2) % (VW * 4);
+    int scroll = (int)((uint32_t)frame * (1 + st->cutoff / 8)) % (VW * 3);
 
-    uint16_t sky = day > 50 ? CREAM : NAVY;
-    uint16_t sky2 = day > 50 ? 0xd6b8 : 0x0008;
+    uint16_t sky = day > 50 ? CREAM : SKY_NIGHT;
+    uint16_t sky2 = day > 50 ? 0xd6b8 : SKY2_NIGHT;
     uint16_t gnd = day > 50 ? GROUND : 0x1041;
 
     for (int sy = 0; sy < VH; sy++) {
         int wy = cam_y + sy;
         int layer = wy / VH;
+        int ly = wy % VH;
         for (int sx = 0; sx < VW; sx++) {
             uint16_t c;
             if (layer >= 2) {
-                c = lerp565(gnd, sky2, (uint8_t)((wy % VH) * 100 / VH));
+                c = ly > 88 ? gnd : lerp565(sky, sky2, (uint8_t)(ly * 100 / 88));
                 int lx = (sx + scroll) % VW;
-                if (wy % VH > 100) {
-                    if ((lx % 12) < 2) c = INK;
-                    else if ((lx % 12) < 4 && (wy % VH) > 106) c = INK;
+                int lx2 = (sx + scroll / 2) % VW;
+                if (ly > 88) {
+                    if ((lx % 8) < 1 && ly > 96) c = GROUND_DARK;
+                    if ((lx2 % 23) < 6 && ly > 70 && ly <= 88) c = day > 50 ? 0x86c5 : 0x2a3a;
                 }
-                if (wy % VH > 96 && (lx % 6) < 3)
-                    c = INK;
+                if (ly >= 92 && ly <= 95 && (lx % 4) < 2) c = INK;
             } else if (layer == 1) {
-                c = lerp565(sky, sky2, (uint8_t)((wy % VH) * 100 / VH));
+                c = lerp565(sky, sky2, (uint8_t)(ly * 100 / VH));
                 int lx = (sx * 2 + scroll) % (VW * 2);
-                if ((wy % VH) > 30 && (wy % VH) < 44 && (lx % 47) < 14)
+                if (ly > 25 && ly < 40 && (lx % 53) < 16)
                     c = day > 50 ? CLOUD : 0x2a3a;
             } else {
                 c = sky2;
-                int lx = (sx + scroll / 2) % VW;
-                if (((lx * 67 + (wy % VH) * 41) % 23) == 0)
+                int lx = (sx + scroll / 3) % VW;
+                if (((lx * 67 + ly * 41) % 19) == 0)
                     c = (frame / 30 + lx) % 3 ? STAR : sky2;
             }
             px(fb, sx, sy, c);
@@ -172,15 +201,15 @@ void voyage_app_draw(const voyage_state *st, uint16_t *fb, uint32_t frame)
     }
 
     int base = cam_y;
-    int ty = 300 - base;
-    if (ty > -14 && ty < VH)
-        draw_train(fb, 30, ty);
-    int py = 170 - base;
-    if (py > -12 && py < VH)
-        draw_plane(fb, 40, py);
-    int ry = 40 - base;
-    if (ry > -16 && ry < VH)
-        draw_rocket(fb, 50, ry, frame);
+    int ty = 292 - base;
+    if (ty > -20 && ty < VH)
+        draw_loco(fb, 28, ty, frame, day);
+    int py = 168 - base;
+    if (py > -14 && py < VH)
+        draw_plane(fb, 38, py, frame, day);
+    int ry = 48 - base;
+    if (ry > -14 && ry < VH)
+        draw_ship(fb, 42, ry, frame, day);
 
     checker_border(fb, day);
 
@@ -190,11 +219,11 @@ void voyage_app_draw(const voyage_state *st, uint16_t *fb, uint32_t frame)
     buf[1] = (char)('0' + (t / 10) % 10);
     buf[2] = (char)('0' + t % 10);
     buf[3] = ' '; buf[4] = 'b'; buf[5] = 'p'; buf[6] = 'm'; buf[7] = 0;
-    draw_text(fb, 2, 7, buf, day > 50 ? INK : CREAM);
-    draw_heart(fb, 36, 7, day > 50 ? 0xf800 : 0x841f);
+    draw_text(fb, 2, 6, buf, day > 50 ? INK : CREAM);
+    draw_heart(fb, 36, 6, day > 50 ? 0xf800 : 0x841f);
     buf[0] = (char)('0' + day / 100);
     buf[1] = (char)('0' + (day / 10) % 10);
     buf[2] = (char)('0' + day % 10);
     buf[3] = 0;
-    draw_text(fb, 43, 7, buf, day > 50 ? INK : CREAM);
+    draw_text(fb, 43, 6, buf, day > 50 ? INK : CREAM);
 }

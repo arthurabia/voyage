@@ -78,9 +78,14 @@ void voyage_on_encoder(voyage_state *st, uint8_t encoder, int delta)
     case ENC_ALGORITHM:
         st->drum_level = clamp100((int)st->drum_level + delta * 10);
         break;
-    case ENC_KNOB1:
-        st->height = clamp100((int)st->height + delta * 10);
+    case ENC_KNOB1: {
+        int v = (int)st->height + delta * 10;
+        v %= 101;
+        if (v < 0)
+            v += 101;
+        st->height = (uint8_t)v;
         break;
+    }
     case ENC_KNOB2:
         st->cutoff = clamp100((int)st->cutoff + delta * 10);
         break;
