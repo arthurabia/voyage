@@ -3,20 +3,36 @@
 fm1-emu émule le vrai FM-1 (CPU, écran, panneau, audio) et exécute un package
 firmware dans le navigateur : https://joakimeriksson.github.io/fm1-emu/
 
-## Prérequis (machine Windows)
+## Option A — Aperçu rapide dans le navigateur (macOS, sans Docker)
 
-1. Toolchain **JieLi 2.5.3** : https://jl-update.oss-cn-shenzhen.aliyuncs.com/2.5.3.exe
-   puis `setx FM1_PI32_TOOLCHAIN "C:\JL\pi32"` (redémarrer le terminal).
-2. Sources du SDK : télécharger « Source + SDK » sur https://open.m-vave.com/fm1-workbench
-   (ou `git clone https://github.com/m-vave/fm1_open`).
+Le build « web » de fm1_open compile les sources C en WASM (WASI SDK 27,
+multi-plateforme) et produit une page autonome :
 
-## Build du package Voyage
-
-```powershell
-powershell -File integration\install-into-fm1-open.ps1 -Fm1OpenPath C:\fm1_open
-cd C:\fm1_open
-.\build.bat --package
+```bash
+brew install pwsh
+git clone https://github.com/m-vave/fm1_open.git
+cd fm1_open
+pwsh ./tools/Build-Web.ps1 -LocalPreview   # télécharge WASI SDK 27 au premier run
+open build/preview/index.html               # aperçu dans Chrome
 ```
+
+## Option B — Package firmware réel (macOS ou Windows, via Docker)
+
+La toolchain JieLi officielle est Windows-only, mais sa version **Linux** tourne
+dans un container Docker (fonctionne sur Mac avec Docker Desktop) :
+
+1. Installer **Docker Desktop** (Mac Apple Silicon ou Intel).
+2. Utiliser le container de build communautaire avec le toolchain JieLi pi32v2 :
+   https://github.com/maxfridbe/mvave-fm1 (`docker/Containerfile`, `mvave-build.sh image|build|run|shell`),
+   ou celui de https://github.com/zvenson/dinghy (lance le toolchain linux/amd64
+   dans Docker automatiquement sur macOS).
+3. Monter ce repo dans le container, copier `src/voyage/` dans `app/` de
+   fm1_open (voir `integration/install-into-fm1-open.ps1` pour la liste), builder
+   le package.
+
+Sur **Windows** sans Docker : toolchain JieLi 2.5.3
+(https://jl-update.oss-cn-shenzhen.aliyuncs.com/2.5.3.exe), `setx FM1_PI32_TOOLCHAIN "C:\JL\pi32"`,
+puis dans fm1_open : `.\build.bat --package`.
 
 Copier le package produit dans `dist/` de ce repo, commit, push.
 
