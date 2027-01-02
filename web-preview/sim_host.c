@@ -45,6 +45,35 @@ EXPORT("sim_loop") uint8_t sim_loop(void)
     return voyage_loop_enabled();
 }
 
+EXPORT("sim_set") void sim_set(uint32_t which, uint32_t value)
+{
+    switch (which) {
+    case 0:
+        g_voyage.wave = (uint8_t)(value % VOYAGE_WAVES);
+        break;
+    case 1:
+        g_voyage.scale = (uint8_t)(value % VOYAGE_SCALES);
+        break;
+    case 2:
+        g_voyage.drum_level = value > 100 ? 100 : (uint8_t)value;
+        break;
+    case 3:
+        g_voyage.height = value > 100 ? 100 : (uint8_t)value;
+        break;
+    case 4:
+        g_voyage.cutoff = value > 100 ? 100 : (uint8_t)value;
+        break;
+    case 5:
+        g_voyage.tempo_bpm = (uint16_t)(60 + value > 150 ? 150 : 60 + value);
+        break;
+    case 6:
+        g_voyage.day_night = value > 100 ? 100 : (uint8_t)value;
+        break;
+    default:
+        break;
+    }
+}
+
 EXPORT("sim_poll") void sim_poll(uint16_t master, uint32_t buttons, uint32_t keys)
 {
     voyage_panel_poll(&g_voyage, enc_buf, master, buttons, keys);

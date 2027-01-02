@@ -37,11 +37,11 @@ const KNobs = [
   ["MASTER (volume)", 0, 1023, 1023],
   ["PROGRAM (onde)", 0, 4, 0],
   ["SELECT (gamme)", 0, 7, 0],
-  ["ALGORITHM (drums)", 0, 10, 0],
-  ["KNOB 1 (hauteur)", 0, 10, 0],
-  ["KNOB 2 (filtre)", 0, 10, 6],
-  ["KNOB 3 (tempo)", 3, 30, 9],
-  ["KNOB 4 (jour/nuit)", 0, 10, 10]
+  ["ALGORITHM (drums)", 0, 100, 0],
+  ["KNOB 1 (hauteur)", 0, 100, 0],
+  ["KNOB 2 (filtre)", 0, 100, 60],
+  ["KNOB 3 (tempo)", 0, 90, 30],
+  ["KNOB 4 (jour/nuit)", 0, 100, 100]
 ];
 const encMap = [1, 2, 3, 4, 5, 6, 7, 8];
 let wasm, mem, ex, encPtr, fbPtr, monoPtr, statePtr;
@@ -82,7 +82,10 @@ function buildUI() {
     row.innerHTML = `<label>${k[0]}</label>`;
     const inp = document.createElement("input");
     inp.type = "range"; inp.min = k[1]; inp.max = k[2]; inp.step = 1; inp.value = k[3];
-    inp.oninput = () => { if (i === 0) master = +inp.value; };
+    inp.oninput = () => {
+      if (i === 0) master = +inp.value;
+      else ex.sim_set(i - 1, +inp.value);
+    };
     row.appendChild(inp);
     div.appendChild(row);
   });
@@ -103,16 +106,8 @@ function buildUI() {
 
 function pollNow() {
   const dv = new DataView(mem.buffer);
-  for (let i = 0; i < 8; i++) {
-    const cur = i === 0 ? 0 : +document.querySelectorAll("#knobs input")[i].value;
-    const d = cur - prevKnob[i];
-    if (i > 0) {
-      dv.setInt8(encPtr + (i - 1), d !== 0 ? (d > 0 ? 1 : -1) : 0, true);
-      if (d !== 0)
-        prevKnob[i] = cur;
-    }
-    if (i === 0) prevKnob[i] = cur;
-  }
+  for (let i = 0; i < 8; i++)
+    dv.setInt8(encPtr + i, 0, true);
   ex.sim_poll(master, buttons, keys);
   buttons = 0;
 }
