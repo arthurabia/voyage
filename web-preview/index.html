@@ -107,7 +107,7 @@ function pollNow() {
     const cur = i === 0 ? 0 : +document.querySelectorAll("#knobs input")[i].value;
     const d = cur - prevKnob[i];
     if (i > 0 && d !== 0) {
-      dv.setInt8(encPtr + (i - 1), Math.max(-127, Math.min(127, d)), true);
+      dv.setInt8(encPtr + (i - 1), d > 0 ? 1 : -1, true);
       prevKnob[i] = cur;
     }
     if (i === 0) prevKnob[i] = cur;
