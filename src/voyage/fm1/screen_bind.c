@@ -121,7 +121,9 @@ void voyage_app_draw(const voyage_state *st, uint16_t *fb, uint32_t frame)
             i++;
         uint32_t span = WP_H[i + 1] - WP_H[i];
         uint32_t pos = h - WP_H[i];
-        cam_y = WP_CAM[i] + (int)((int64_t)(WP_CAM[i + 1] - WP_CAM[i]) * pos / (span ? span : 1));
+        uint32_t u = span ? pos * 100 / span : 0;
+        uint32_t e = u * u * (300 - 2 * u) / 10000;
+        cam_y = WP_CAM[i] + (int)((int64_t)(WP_CAM[i + 1] - WP_CAM[i]) * e / 100);
     }
     static uint32_t scroll_acc;
     scroll_acc += 1 + st->cutoff / 20;
