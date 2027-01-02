@@ -11,10 +11,10 @@ typedef struct {
 
 static const timbre TIMBRES[VOYAGE_WAVES] = {
     {0, 30, 55, 3},
-    {3, 90, 25, 2},
+    {1, 60, 60, 4},
     {2, 60, 80, 8},
-    {0, 8, 35, 10},
-    {1, 75, 65, 5}
+    {3, 90, 25, 2},
+    {4, 70, 65, 5}
 };
 
 typedef struct {

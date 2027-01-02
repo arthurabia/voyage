@@ -111,9 +111,18 @@ void voyage_app_draw(const voyage_state *st, uint16_t *fb, uint32_t frame)
 {
     uint8_t day = st->day_night;
     uint8_t night = (uint8_t)(100 - day);
-    uint32_t t = st->height;
-    uint32_t ease = t * t * (300 - 2 * t) / 10000;
-    int cam_y = (int)((100 - ease) * (WORLD_H - VH) / 100);
+    static const uint8_t WP_H[7] = {0, 32, 33, 65, 66, 99, 100};
+    static const int WP_CAM[7] = {480, 440, 240, 200, 40, 10, 0};
+    int cam_y;
+    {
+        uint8_t h = st->height;
+        int i = 0;
+        while (i < 6 && h > WP_H[i + 1])
+            i++;
+        uint32_t span = WP_H[i + 1] - WP_H[i];
+        uint32_t pos = h - WP_H[i];
+        cam_y = WP_CAM[i] + (int)((int64_t)(WP_CAM[i + 1] - WP_CAM[i]) * pos / (span ? span : 1));
+    }
     static uint32_t scroll_acc;
     scroll_acc += 1 + st->cutoff / 20;
     int scroll = (int)(scroll_acc >> 3);
@@ -199,7 +208,7 @@ void voyage_app_draw(const voyage_state *st, uint16_t *fb, uint32_t frame)
     if (py > -SPR_PLANE_H && py < VH)
         blit(fb, spr_plane, SPR_PLANE_W, SPR_PLANE_H, 35, py);
     int ry = 60 - base;
-    if (ry > -SPR_SHIP_H && ry < VH) {
+    if (st->height < 100 && ry > -SPR_SHIP_H && ry < VH) {
         const uint16_t *sh = ((frame / 6) % 2) ? spr_ship_glow : spr_ship;
         blit(fb, sh, SPR_SHIP_W, SPR_SHIP_H, 45, ry);
     }

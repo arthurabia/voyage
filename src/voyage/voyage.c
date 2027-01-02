@@ -86,8 +86,8 @@ void voyage_on_encoder(voyage_state *st, uint8_t encoder, int delta)
         break;
     case ENC_KNOB3:
         st->tempo_bpm = (uint16_t)(st->tempo_bpm + delta * 5);
-        if (st->tempo_bpm < 30) st->tempo_bpm = 30;
-        if (st->tempo_bpm > 300) st->tempo_bpm = 300;
+        if (st->tempo_bpm < 60) st->tempo_bpm = 60;
+        if (st->tempo_bpm > 150) st->tempo_bpm = 150;
         break;
     case ENC_KNOB4:
         st->day_night = clamp100((int)st->day_night + delta * 2);

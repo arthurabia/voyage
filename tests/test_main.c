@@ -69,7 +69,7 @@ int main(void)
     voyage_on_encoder(&st, ENC_PROGRAM, 1);
     assert(st.wave == 1);
     voyage_on_encoder(&st, ENC_KNOB3, 100);
-    assert(st.tempo_bpm == 300);
+    assert(st.tempo_bpm == 150);
 
     uint32_t phase = 0;
     int32_t s1 = voyage_render(&st, &phase, 1);

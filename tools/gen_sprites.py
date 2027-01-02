@@ -64,6 +64,11 @@ class C:
                 err += dx
                 y0 += sy
 
+    def dither(self, x, y, w, h, c1, c2):
+        for j in range(h):
+            for i in range(w):
+                self.px(x + i, y + j, c1 if (i + j) % 2 == 0 else c2)
+
     def tri(self, x0, y0, x1, y1, x2, y2, c):
         minx, maxx = min(x0, x1, x2), max(x0, x1, x2)
         miny, maxy = min(y0, y1, y2), max(y0, y1, y2)
@@ -127,17 +132,30 @@ def sprite_loco():
         c.px(14 + i * 2, 38 + (i % 2), K)
     c.rect(44, 20, 34, 48, K)
     c.rect(46, 22, 30, 44, GREEN)
+    c.dither(46, 50, 30, 16, GREEN, GREEN_D)
     c.rect(44, 14, 38, 8, K)
     c.rect(46, 16, 34, 5, GREEN_D)
     c.rect(50, 28, 22, 16, K)
     c.rect(52, 30, 18, 12, LIT)
     c.line(61, 30, 61, 42, K)
     c.line(52, 36, 70, 36, K)
+    c.rect(54, 46, 14, 10, K)
+    c.rect(56, 48, 10, 6, CREAM)
+    c.line(56, 51, 66, 51, K)
+    c.rect(80, 30, 48, 2, GREEN_L)
+    for hx in range(84, 126, 8):
+        c.rect(hx, 30, 2, 4, GREEN_L)
     c.rect(78, 34, 52, 34, K)
     c.rect(80, 36, 48, 30, GREEN)
     c.rect(80, 36, 48, 6, GREEN_L)
+    c.dither(80, 52, 48, 14, GREEN, GREEN_D)
     for bx in (92, 106, 120):
         c.rect(bx, 36, 4, 30, GREEN_D)
+    for rx in range(84, 126, 6):
+        c.px(rx, 39, GREEN_D)
+        c.px(rx + 1, 39, GREEN_D)
+    c.rect(80, 62, 48, 3, K)
+    c.rect(82, 64, 44, 1, GREEN_D)
     c.rect(128, 32, 14, 36, K)
     c.rect(130, 34, 10, 32, STEEL_D)
     c.disc(135, 50, 5, STEEL)
@@ -164,6 +182,9 @@ def sprite_plane():
     c.rect(14, 30, 108, 24, K)
     c.rect(16, 32, 104, 20, BLUE)
     c.rect(16, 32, 104, 6, rgb(120, 170, 250))
+    c.dither(16, 44, 104, 8, BLUE, BLUE_D)
+    for px_ in range(24, 116, 12):
+        c.line(px_, 34, px_, 50, BLUE_D)
     c.rect(118, 28, 18, 28, K)
     c.rect(120, 30, 14, 24, RED)
     c.disc(127, 42, 5, RED_D)
@@ -200,6 +221,9 @@ def sprite_ship():
     c.rect(34, 28, 66, 18, K)
     c.rect(36, 30, 62, 14, GRAY)
     c.rect(36, 30, 62, 4, rgb(230, 235, 245))
+    c.dither(36, 38, 62, 6, GRAY, GRAY_D)
+    for px_ in range(44, 96, 13):
+        c.line(px_, 32, px_, 42, GRAY_D)
     c.rect(100, 24, 26, 26, K)
     c.rect(102, 26, 22, 22, RED)
     c.tri(124, 30, 138, 37, 124, 44, RED_D)
